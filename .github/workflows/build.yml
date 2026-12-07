@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      # 1. Download project files
+      # 1. Download project source
       - name: Checkout source
         uses: actions/checkout@v4
 
@@ -39,7 +39,7 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
 
-      # 6. Fix Buildozer SDK manager path
+      # 6. Fix SDK manager path for Buildozer
       - name: Fix Buildozer SDK manager path
         run: |
           mkdir -p /usr/local/lib/android/sdk/tools/bin
@@ -47,7 +47,7 @@ jobs:
           echo "Found sdkmanager at: $SDKMANAGER"
           ln -sf "$SDKMANAGER" /usr/local/lib/android/sdk/tools/bin/sdkmanager
 
-      # 7. Install system dependencies
+      # 7. Install Linux dependencies
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -62,23 +62,30 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install buildozer cython==0.29.36
 
-      # 9. Build APK and display useful errors
+      # 9. Build APK without flooding Actions logs
       - name: Build APK
         shell: bash
         run: |
           set +e
-          buildozer -v android debug 2>&1 | tee build.log
-          BUILD_STATUS=${PIPESTATUS[0]}
+          buildozer -v android debug > build.log 2>&1
+          BUILD_STATUS=$?
 
-          echo "========== IMPORTANT ERROR MESSAGES =========="
-          grep -niE "error:|fatal error:|exception|failed|not found|traceback|could not" build.log | tail -n 80 || true
+          echo "========== BUILD STATUS =========="
+          if [ "$BUILD_STATUS" -eq 0 ]; then
+            echo "APK build completed successfully."
+          else
+            echo "APK build failed. Showing error summary."
+          fi
 
-          echo "========== LAST 120 LOG LINES =========="
-          tail -n 120 build.log
+          echo "========== IMPORTANT ERRORS =========="
+          grep -niE "error:|fatal error:|exception|failed|not found|traceback|could not" build.log | tail -n 50 || true
 
-          exit $BUILD_STATUS
+          echo "========== LAST 80 LOG LINES =========="
+          tail -n 80 build.log
 
-      # 10. Upload complete build log
+          exit "$BUILD_STATUS"
+
+      # 10. Upload complete log even if build fails
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
@@ -87,7 +94,7 @@ jobs:
           path: build.log
           if-no-files-found: warn
 
-      # 11. Upload APK
+      # 11. Upload APK only if build succeeds
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
