@@ -31,6 +31,13 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;28.2.13676358'
 
+        - name: Fix Buildozer SDK manager path
+        run:
+        mkdir -p /usr/local/lib/android/sdk/tools/bin
+          SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)
+          echo "Found sdkmanager at: $SDKMANAGER"
+          ln -sf "$SDKMANAGER" /usr/local/lib/android/sdk/tools/bin/sdkmanager
+      
       - name: Install dependencies
         run: |
           sudo apt-get update
