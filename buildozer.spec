@@ -1,6 +1,14 @@
 
 [app]
 
+android.api = 35
+android.ndk = 28c
+android.sdk_path = /usr/local/lib/android/sdk
+android.ndk_path = /usr/local/lib/android/sdk/ndk/28.2.13676358
+android.accept_sdk_license = True
+android.skip_update = True
+
+
 title = Maths Master
 
 package.name = mathsmaster
