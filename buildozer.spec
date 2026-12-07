@@ -29,7 +29,7 @@ fullscreen = 0
 
 android.permissions =
 
-android.minapi = 23
+android.minapi = 24
 
 android.archs = arm64-v8a
 
