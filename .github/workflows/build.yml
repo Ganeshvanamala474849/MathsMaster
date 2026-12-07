@@ -1,5 +1,4 @@
 
-
 name: Build Maths Master APK
 
 on:
@@ -27,21 +26,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install system dependencies
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0,ndk;28.2.13676358'
+
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             git zip unzip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libtinfo5 cmake libffi-dev libssl-dev \
-            automake
-
-      - name: Install Buildozer
-        run: |
+            libtinfo5 cmake libffi-dev libssl-dev automake
           python -m pip install --upgrade pip
           python -m pip install buildozer cython==0.29.36
 
-      - name: Build Android APK
+      - name: Build APK
         run: buildozer -v android debug
 
       - name: Upload APK
@@ -49,3 +49,4 @@ jobs:
         with:
           name: MathsMaster-APK
           path: bin/*.apk
+
