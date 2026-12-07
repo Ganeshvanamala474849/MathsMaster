@@ -126,7 +126,7 @@ class MathsMaster(App):
             padding=dp(22),
             spacing=dp(14),
         )
-        layout.add_widget(make_label("[b]MATHS MASTER[/b]", dp(30), dp(75), markup=True))
+        layout.add_widget(make_label("[b] Siddharth MATHS Calculator [/b]", dp(30), dp(75), markup=True))
         layout.add_widget(make_label("LEARN • CALCULATE • EXPLORE", dp(15), dp(42)))
         layout.add_widget(make_label("Choose a topic to get started", dp(16), dp(42)))
 
@@ -134,7 +134,7 @@ class MathsMaster(App):
         layout.add_widget(make_button("2D SHAPES", lambda *_: self.open_screen("shapes2d")))
         layout.add_widget(make_button("3D SHAPES", lambda *_: self.open_screen("shapes3d")))
         layout.add_widget(make_button("ALGEBRA", lambda *_: self.open_screen("algebra")))
-        layout.add_widget(make_label("MATHS MASTER • SCHOOL PROJECT", dp(12), dp(45)))
+        layout.add_widget(make_label("Siddharth Maths Calculator• SCHOOL PROJECT", dp(12), dp(45)))
         screen.add_widget(layout)
         return screen
 
