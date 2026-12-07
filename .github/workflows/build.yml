@@ -54,8 +54,27 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install buildozer cython==0.29.36
 
-      - name: Build APK
-        run: buildozer -v android debug
+           - name: Build APK
+        run: |
+          set +e
+          buildozer -v android debug 2>&1 | tee build.log
+          BUILD_STATUS=${PIPESTATUS[0]}
+
+          echo "========== IMPORTANT ERROR MESSAGES =========="
+          grep -niE "error:|fatal error:|exception|failed|not found|traceback|could not" build.log | tail -n 80 || true
+
+          echo "========== LAST 120 LOG LINES =========="
+          tail -n 120 build.log
+
+          exit $BUILD_STATUS 
+
+            - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathsMaster-Build-Log
+          path: build.log
+          if-no-files-found: warn    
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
