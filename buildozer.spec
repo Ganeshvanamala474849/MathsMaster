@@ -9,7 +9,7 @@ android.accept_sdk_license = True
 android.skip_update = True
 
 
-title = Maths Master
+title = Siddharth Maths Calculator 
 
 package.name = mathsmaster
 
